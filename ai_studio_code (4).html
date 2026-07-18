@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORÉ - Navegação Pós-Diagnóstico (Fortaleza)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .screenshot-mode .no-print { display: none !important; }
+        .accordion-content { transition: max-height 0.3s ease-out; overflow: hidden; }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans antialiased text-slate-800 min-h-screen flex flex-col justify-between">
+
+    <!-- Header / Navbar -->
+    <header class="bg-emerald-600 text-white px-4 py-3 shadow-md flex justify-between items-center no-print">
+        <div class="flex items-center space-x-2">
+            <span class="text-2xl font-bold tracking-wider">ORÉ</span>
+            <span class="text-xs bg-emerald-700 px-2 py-0.5 rounded font-mono">v1.0</span>
+        </div>
+        <button id="btn-settings" class="text-white hover:text-emerald-100 transition focus:outline-none" title="Configurações da API">
+            <i class="fas fa-cog text-xl"></i>
+        </button>
+    </header>
+
+    <!-- Modal de Configurações (Chave API - Opcional se configurado na Vercel) -->
+    <div id="modal-settings" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden no-print">
+        <div class="bg-white rounded-xl p-6 w-11/12 max-w-md shadow-2xl relative mx-4">
+            <h3 class="text-lg font-bold text-slate-900 mb-2"><i class="fas fa-key text-emerald-600 mr-2"></i>Chave de API do Gemini</h3>
+            <p class="text-xs text-slate-500 mb-4">Sua chave principal está protegida no servidor Vercel. Você pode usar este campo apenas como contingência local.</p>
+            <input type="password" id="input-api-key" placeholder="Cole sua gemini-api-key aqui..." class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none mb-4 font-mono text-sm">
+            <div class="flex justify-end space-x-2">
+                <button id="btn-close-settings" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg transition">Cancelar</button>
+                <button id="btn-save-settings" class="px-4 py-2 text-sm bg-emerald-600 text-white hover:bg-emerald-700 rounded-lg shadow transition">Salvar Chave</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Container Principal -->
+    <main class="flex-grow flex items-center justify-center p-4 max-w-xl mx-auto w-full">
+        
+        <!-- Tela Inicial e Coleta Demográfica (Intake - Pilar 1) -->
+        <div id="panel-intake" class="w-full bg-white rounded-2xl shadow-xl p-6 border border-slate-100 space-y-6">
+            <div class="text-center space-y-1">
+                <h1 class="text-2xl font-black text-slate-900 tracking-tight">Olá! Seja bem-vindo ao ORÉ.</h1>
+                <p class="text-sm text-slate-500">Navegação segura, anônima e humanizada no SUS de Fortaleza.</p>
+            </div>
+            
+            <form id="form-intake" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Faixa Etária</label>
+                    <select name="faixa_etaria" required class="w-full px-3 py-2.5 border border-slate-200 rounded-xl bg-slate-50 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-sm">
+                        <option value="">Selecione...</option>
+                        <option value="Menor de 18 anos">Menor de 18 anos</option>
+                        <option value="18 a 29 anos">18 a 29 anos</option>
+                        <option value="30 a 44 anos">30 a 44 anos</option>
+                        <option value="45 a 59 anos">45 a 59 anos</option>
+                        <option value="60 anos ou mais">60 anos ou mais</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Identidade de Gênero</label>
+                    <select name="genero" required class="w-full px-3 py-2.5 border border-slate-200 rounded-xl bg-slate-50 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-sm">
+                        <option value="">Selecione...</option>
+                        <option value="Mulher">Mulher</option>
+                        <option value="Homem">Homem</option>
+                        <option value="Não-binário(a) / outra identidade">Não-binário(a) / outra identidade</option>
+                        <option value="Prefiro não responder">Prefiro não responder</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Raça/Cor Autodeclarada</label>
+                    <select name="raca_cor" required class="w-full px-3 py-2.5 border border-slate-200 rounded-xl bg-slate-50 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-sm">
+                        <option value="">Selecione...</option>
+                        <option value="Amarela">Amarela</option>
+                        <option value="Branca">Branca</option>
+                        <option value="Indígena">Indígena</option>
+                        <option value="Parda">Parda</option>
+                        <option value="Preta">Preta</option>
+                        <option value="Prefiro não responder">Prefiro não responder</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Bairro de Residência em Fortaleza</label>
+                    <select id="select-bairro" name="bairro" required class="w-full px-3 py-2.5 border border-slate-200 rounded-xl bg-slate-50 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-sm">
+                        <option value="">Selecione...</option>
+                        <option value="Aerolândia">Aerolândia (Regional de Saúde VI)</option>
+                        <option value="Aeroporto">Aeroporto (Regional de Saúde IV)</option>
+                        <option value="Aldeota">Aldeota (Regional de Saúde II)</option>
+                        <option value="Alto da Balança">Alto da Balança (Regional de Saúde VI)</option>
+                        <option value="Alvaro Weyne">Alvaro Weyne (Regional de Saúde I)</option>
+                        <option value="Amadeu Furtado">Amadeu Furtado (Regional de Saúde III)</option>
+                        <option value="Antonio Bezerra">Antonio Bezerra (Regional de Saúde III)</option>
+                        <option value="Autran Nunes">Autran Nunes (Regional de Saúde III)</option>
+                        <option value="Barra do Ceará">Barra do Ceará (Regional de Saúde I)</option>
+                        <option value="Barroso">Barroso (Regional de Saúde VI)</option>
+                        <option value="Bela Vista">Bela Vista (Regional de Saúde III)</option>
+                        <option value="Benfica">Benfica (Regional de Saúde IV)</option>
+                        <option value="Bom Futuro">Bom Futuro (Regional de Saúde IV)</option>
+                        <option value="Bom Jardim">Bom Jardim (Regional de Saúde V)</option>
+                        <option value="Bonsucesso">Bonsucesso (Regional de Saúde III)</option>
+                        <option value="Cais do Porto">Cais do Porto (Regional de Saúde II)</option>
+                        <option value="Cambeba">Cambeba (Regional de Saúde VI)</option>
+                        <option value="Canindezinho">Canindezinho (Regional de Saúde V)</option>
+                        <option value="Carlito Pamplona">Carlito Pamplona (Regional de Saúde I)</option>
+                        <option value="Centro">Centro (Regional de Saúde II)</option>
+                        <option value="Cidade dos Funcionários">Cidade dos Funcionários (Regional de Saúde VI)</option>
+                        <option value="Coaçu">Coaçu (Regional de Saúde VI)</option>
+                        <option value="Cocó">Cocó (Regional de Saúde II)</option>
+                        <option value="Conjunto Ceará">Conjunto Ceará (Regional de Saúde III)</option>
+                        <option value="Conjunto Esperança">Conjunto Esperança (Regional de Saúde V)</option>
+                        <option value="Couto Fernandes">Couto Fernandes (Regional de Saúde IV)</option>
+                        <option value="Cristo Redentor">Cristo Redentor (Regional de Saúde I)</option>
+                        <option value="Curió">Curió (Regional de Saúde VI)</option>
+                        <option value="Dionísio Torres">Dionísio Torres (Regional de Saúde II)</option>
+                        <option value="Dom Lustosa">Dom Lustosa (Regional de Saúde III)</option>
+                        <option value="Edson Queiroz">Edson Queiroz (Regional de Saúde II)</option>
+                        <option value="Fátima">Fátima (Regional de Saúde IV)</option>
+                        <option value="Floresta">Floresta (Regional de Saúde I)</option>
+                        <option value="Granja Lisboa">Granja Lisboa (Regional de Saúde V)</option>
+                        <option value="Granja Portugal">Granja Portugal (Regional de Saúde V)</option>
+                        <option value="Guajeru">Guajeru (Regional de Saúde VI)</option>
+                        <option value="Henrique Jorge">Henrique Jorge (Regional de Saúde III)</option>
+                        <option value="Itaóca">Itaóca (Regional de Saúde IV)</option>
+                        <option value="Itaperi">Itaperi (Regional de Saúde IV)</option>
+                        <option value="Jacarecanga">Jacarecanga (Regional de Saúde I)</option>
+                        <option value="Jangurussu">Jangurussu (Regional de Saúde VI)</option>
+                        <option value="Jardim América">Jardim América (Regional de Saúde IV)</option>
+                        <option value="Jardim Guanabara">Jardim Guanabara (Regional de Saúde I)</option>
+                        <option value="Jardim Iracema">Jardim Iracema (Regional de Saúde I)</option>
+                        <option value="João XXIII">João XXIII (Regional de Saúde III)</option>
+                        <option value="José Walter">José Walter (Regional de Saúde VI)</option>
+                        <option value="Lagoa Redonda">Lagoa Redonda (Regional de Saúde VI)</option>
+                        <option value="Manoel Sátiro">Manoel Sátiro (Regional de Saúde V)</option>
+                        <option value="Maraponga">Maraponga (Regional de Saúde V)</option>
+                        <option value="Meireles">Meireles (Regional de Saúde II)</option>
+                        <option value="Messejana">Messejana (Regional de Saúde VI)</option>
+                        <option value="Mondubim">Mondubim (Regional de Saúde V)</option>
+                        <option value="Monte Castelo">Monte Castelo (Regional de Saúde I)</option>
+                        <option value="Montese">Montese (Regional de Saúde IV)</option>
+                        <option value="Mukuripe">Mukuripe (Regional de Saúde II)</option>
+                        <option value="Papicu">Papicu (Regional de Saúde II)</option>
+                        <option value="Parque Dois Irmãos">Parque Dois Irmãos (Regional de Saúde V)</option>
+                        <option value="Parque Presidente Vargas">Parque Presidente Vargas (Regional de Saúde V)</option>
+                        <option value="Parquelândia">Parquelândia (Regional de Saúde III)</option>
+                        <option value="Parreão">Parreão (Regional de Saúde IV)</option>
+                        <option value="Passaré">Passaré (Regional de Saúde VI)</option>
+                        <option value="Pici">Pici (Regional de Saúde III)</option>
+                        <option value="Pirambu">Pirambu (Regional de Saúde I)</option>
+                        <option value="Planalto Ayrton Senna">Planalto Ayrton Senna (Regional de Saúde V)</option>
+                        <option value="Praia de Iracema">Praia de Iracema (Regional de Saúde II)</option>
+                        <option value="Praia do Futuro I">Praia do Futuro I (Regional de Saúde II)</option>
+                        <option value="Rodolfo Teófilo">Rodolfo Teófilo (Regional de Saúde III)</option>
+                        <option value="São Gerardo">São Gerardo (Regional de Saúde I)</option>
+                        <option value="São João do Tauape">São João do Tauape (Regional de Saúde II)</option>
+                        <option value="Sapiranga">Sapiranga (Regional de Saúde VI)</option>
+                        <option value="Serrinha">Serrinha (Regional de Saúde IV)</option>
+                        <option value="Siqueira">Siqueira (Regional de Saúde V)</option>
+                        <option value="Vila União">Vila União (Regional de Saúde IV)</option>
+                        <option value="Vila Velha">Vila Velha (Regional de Saúde I)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Diagnóstico Recente</label>
+                    <select name="condicao" required class="w-full px-3 py-2.5 border border-slate-200 rounded-xl bg-slate-50 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-sm">
+                        <option value="">Selecione...</option>
+                        <option value="HIV">HIV</option>
+                        <option value="Depressão">Depressão</option>
+                        <option value="Hipertensão">Hipertensão</option>
+                        <option value="Diabetes Tipo 2">Diabetes Tipo 2</option>
+                        <option value="Obesidade">Obesidade</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl shadow-md transition duration-200 flex items-center justify-center space-x-2">
+                    <span>Avançar</span> <i class="fas fa-arrow-right text-xs"></i>
+                </button>
+            </form>
+        </div>
+
+        <!-- Tela de Acolhimento e Combate ao Estigma (Pilar 1 - Tela 2) -->
+        <div id="panel-stigma" class="w-full bg-white rounded-2xl shadow-xl p-6 border border-slate-100 hidden space-y-6">
+            <div class="flex items-start space-x-3 bg-emerald-50 p-4 rounded-xl border border-emerald-100">
+                <i class="fas fa-heart-open text-emerald-600 text-xl mt-0.5"></i>
+                <p id="stigma-message" class="text-sm leading-relaxed text-slate-700 font-medium"></p>
+            </div>
+            <div class="space-y-3">
+                <button id="btn-stigma-confirm" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl shadow transition duration-200">
+                    Sim, está correto
+                </button>
+                <button id="btn-stigma-back" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold py-2.5 px-4 rounded-xl transition text-sm">
+                    Voltar e alterar dados
+                </button>
+            </div>
+        </div>
+
+        <!-- Questionário Adaptado (Pilar 2 - Tela 3) -->
+        <div id="panel-questions" class="w-full bg-white rounded-2xl shadow-xl p-6 border border-slate-100 hidden space-y-6">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h2 class="text-md font-bold text-slate-900 uppercase tracking-wide flex items-center">
+                    <i class="fas fa-clipboard-list text-emerald-600 mr-2"></i> Perguntas Clínicas Adaptadas
+                </h2>
+                <span id="question-badge" class="text-xs bg-slate-100 px-2 py-1 rounded-md font-bold text-slate-500">Etapa C</span>
+            </div>
+            
+            <div id="dynamic-questions-container" class="space-y-5"></div>
+            
+            <div class="flex space-x-3 pt-2">
+                <button type="button" id="btn-questions-back" class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold py-3 px-4 rounded-xl transition text-sm">
+                    Voltar
+                </button>
+                <button type="button" id="btn-questions-submit-manual" class="w-2/3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl shadow transition">
+                    Gerar Ficha
+                </button>
+            </div>
+        </div>
+
+        <!-- Tela de Carregamento da IA -->
+        <div id="panel-loading" class="w-full bg-white rounded-2xl shadow-xl p-8 border border-slate-100 hidden text-center space-y-6">
+            <div class="flex justify-center items-center py-6">
+                <div class="relative w-20 h-20">
+                    <div class="absolute inset-0 border-4 border-emerald-200 rounded-full"></div>
+                    <div class="absolute inset-0 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin"></div>
+                </div>
+            </div>
+            <div class="space-y-2">
+                <h3 class="text-lg font-bold text-slate-900">A IA do ORÉ está preparando sua ficha personalizada...</h3>
+                <p class="text-xs text-slate-400">Cruzando suas respostas com as diretrizes de saúde locais e mapeando sua regional de atendimento em Fortaleza.</p>
+            </div>
+        </div>
+
+        <!-- Telas de Protocolo de Emergência e Interrupção Crítica -->
+        <div id="panel-emergency" class="w-full bg-white rounded-2xl shadow-xl p-6 border-2 border-rose-500 hidden space-y-6">
+            <div class="flex items-center space-x-3 text-rose-600">
+                <i class="fas fa-exclamation-triangle text-3xl"></i>
+                <h2 class="text-xl font-black tracking-tight">ALERTA DE EMERGÊNCIA MÉDICA</h2>
+            </div>
+            <div id="emergency-content" class="bg-rose-50 text-slate-800 p-4 rounded-xl border border-rose-100 text-sm leading-relaxed space-y-4"></div>
+            <div id="emergency-actions" class="flex flex-col space-y-2"></div>
+        </div>
+
+        <!-- Ficha de Saída Otimizada (Pilar 4) -->
+        <div id="panel-output" class="w-full bg-white rounded-2xl shadow-xl p-6 border border-slate-100 hidden space-y-6">
+            
+            <!-- Controles de Acessibilidade e Exportação Ocultáveis na Captura -->
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4 no-print">
+                <div class="flex items-center space-x-2 bg-slate-100 rounded-lg p-1">
+                    <button id="btn-font-dec" class="px-2 py-1 text-xs bg-white rounded shadow-sm text-slate-600 font-bold hover:bg-slate-50">-A</button>
+                    <span class="text-xs text-slate-400 font-mono font-bold px-1">Fonte</span>
+                    <button id="btn-font-inc" class="px-2 py-1 text-xs bg-white rounded shadow-sm text-slate-600 font-bold hover:bg-slate-50">+A</button>
+                </div>
+                <div class="flex space-x-2">
+                    <button id="btn-toggle-accordions" class="bg-slate-600 text-white font-medium px-3 py-1.5 rounded-lg text-xs shadow-sm hover:bg-slate-700 transition">
+                        <i class="fas fa-compress-alt mr-1"></i> Modo Print
+                    </button>
+                    <button id="btn-restart" class="bg-emerald-600 text-white font-medium px-3 py-1.5 rounded-lg text-xs shadow-sm hover:bg-emerald-700 transition">
+                        <i class="fas fa-redo mr-1"></i> Nova Consulta
+                    </button>
+                </div>
+            </div>
+
+            <!-- Cabeçalho da Ficha Estilizado e Legível -->
+            <div class="border-l-4 border-emerald-600 pl-4 py-1">
+                <h2 class="text-xl font-black text-slate-900 tracking-tight">Ficha de Navegação ORÉ</h2>
+                <p id="output-meta" class="text-xs text-slate-400 mt-0.5 font-medium"></p>
+            </div>
+
+            <!-- Div que irá renderizar as 4 Camadas Geradas pela IA -->
+            <div id="gemini-output-container" class="space-y-4 text-slate-700 leading-relaxed"></div>
+        </div>
+
+    </main>
+
+    <!-- Footer Descaracterizado / Anônimo -->
+    <footer class="bg-slate-100 text-center py-3 border-t border-slate-200 text-[10px] text-slate-400 font-mono tracking-wider uppercase no-print">
+        ORÉ Fortaleza &bull; Privacidade Absoluta Client-Side &bull; LGPD Compliant
+    </footer>
+
+    <!-- Lógica de Negócio e Script Operacional -->
+    <script>
+        const MAPA_BAIRRO_REGIONAL = {
+            "Aerolândia": "Regional de Saúde VI", "Aeroporto": "Regional de Saúde IV", "Aldeota": "Regional de Saúde II",
+            "Alto da Balança": "Regional de Saúde VI", "Alvaro Weyne": "Regional de Saúde I", "Amadeu Furtado": "Regional de Saúde III",
+            "Antonio Bezerra": "Regional de Saúde III", "Autran Nunes": "Regional de Saúde III", "Barra do Ceará": "Regional de Saúde I",
+            "Barroso": "Regional de Saúde VI", "Bela Vista": "Regional de Saúde III", "Benfica": "Regional de Saúde IV",
+            "Bom Futuro": "Regional de Saúde IV", "Bom Jardim": "Regional de Saúde V", "Bonsucesso": "Regional de Saúde III",
+            "Cais do Porto": "Regional de Saúde II", "Cambeba": "Regional de Saúde VI", "Canindezinho": "Regional de Saúde V",
+            "Carlito Pamplona": "Regional de Saúde I", "Centro": "Regional de Saúde II", "Cidade dos Funcionários": "Regional de Saúde VI",
+            "Coaçu": "Regional de Saúde VI", "Cocó": "Regional de Saúde II", "Conjunto Ceará": "Regional de Saúde III",
+            "Conjunto Esperança": "Regional de Saúde V", "Couto Fernandes": "Regional de Saúde IV", "Cristo Redentor": "Regional de Saúde I",
+            "Curió": "Regional de Saúde VI", "Dionísio Torres": "Regional de Saúde II", "Dom Lustosa": "Regional de Saúde III",
+            "Edson Queiroz": "Regional de Saúde II", "Fátima": "Regional de Saúde IV", "Floresta": "Regional de Saúde I",
+            "Granja Lisboa": "Regional de Saúde V", "Granja Portugal": "Regional de Saúde V", "Guajeru": "Regional de Saúde VI",
+            "Henrique Jorge": "Regional de Saúde III", "Itaóca": "Regional de Saúde IV", "Itaperi": "Regional de Saúde IV",
+            "Jacarecanga": "Regional de Saúde I", "Jangurussu": "Regional de Saúde VI", "Jardim América": "Regional de Saúde IV",
+            "Jardim Guanabara": "Regional de Saúde I", "Jardim Iracema": "Regional de Saúde I", "João XXIII": "Regional de Saúde III",
+            "José Walter": "Regional de Saúde VI", "Lagoa Redonda": "Regional de Saúde VI", "Manoel Sátiro": "Regional de Saúde V",
+            "Maraponga": "Regional de Saúde V", "Meireles": "Regional de Saúde II", "Messejana": "Regional de Saúde VI",
+            "Mondubim": "Regional de Saúde V", "Monte Castelo": "Regional de Saúde I", "Montese": "Regional de Saúde IV",
+            "Mukuripe": "Regional de Saúde II", "Papicu": "Regional de Saúde II", "Parque Dois Irmãos": "Regional de Saúde V",
+            "Parque Presidente Vargas": "Regional de Saúde V", "Parquelândia": "Regional de Saúde III", "Parreão": "Regional de Saúde IV",
+            "Passaré": "Regional de Saúde VI", "Pici": "Regional de Saúde III", "Pirambu": "Regional de Saúde I",
+            "Planalto Ayrton Senna": "Regional de Saúde V", "Praia de Iracema": "Regional de Saúde II", "Praia do Futuro I": "Regional de Saúde II",
+            "Rodolfo Teófilo": "Regional de Saúde III", "São Gerardo": "Regional de Saúde I", "São João do Tauape": "Regional de Saúde II",
+            "Sapiranga": "Regional de Saúde VI", "Serrinha": "Regional de Saúde IV", "Siqueira": "Regional de Saúde V",
+            "Vila União": "Regional de Saúde IV", "Vila Velha": "Regional de Saúde I"
+        };
+
+        const ATIVOS_SAUDE = {
+            "Atencao_Primaria": {
+                descricao: "Rede de UAPS / Postos de Saúde (Aproximadamente 118 unidades georreferenciadas na cidade). Porta de entrada universal para acompanhamento continuado, renovação de receitas e testes rápidos.",
+                link_mapa: "https://mapas.fortaleza.ce.gov.br/mapa/824"
+            },
+            "Especializados": {
+                "Regional de Saúde I": {
+                    caps: "CAPS Geral I – Nise da Silveira (Rua Joaquim Lino, 500 ou Rua Antônio Drumond, 808 – Monte Castelo. Tel: (85) 3105-1119)",
+                    sae: "CTA/SAE Emanuel Gomes Pinto (Dentro do Posto Carlos Ribeiro: Rua Jacinto de Matos, 944 – Jacarecanga. Tel: (85) 3452-69
